@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#15583e">
+    <title>{% block title %}{% endblock %} · Daun Talas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header><div class="shell masthead">
+    <a class="brand" href="{{ url_for('index') }}">Daun Talas</a>
+    <nav aria-label="Navigasi utama">
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Klasifikasi</a>
+        <a href="{{ url_for('evaluation') }}" {% if request.endpoint == 'evaluation' %}aria-current="page"{% endif %}>Evaluasi</a>
+    </nav>
+</div></header>
+<main class="shell">{% block body %}{% endblock %}</main>
+</body>
+</html>

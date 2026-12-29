@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi model{% endblock %}
+{% block body %}
+<h1>Evaluasi model CNN</h1>
+{% if not data %}
+<p class="notice error" role="alert">Hasil evaluasi yang cocok dengan checkpoint dan manifest aktif belum tersedia. Jalankan evaluasi offline untuk mode ini.</p>
+{% else %}
+<p class="intro">Hasil uji checkpoint {{ 'foto utuh' if mode == 'full' else 'fokus satu daun' }} pada {{ data.count }} citra test dari pembagian berbasis grup.</p>
+<div class="metrics">
+    {% for name, value in [('Accuracy', data.report.accuracy), ('Macro precision', data.report['macro avg'].precision), ('Macro recall', data.report['macro avg'].recall), ('Macro F1-score', data.report['macro avg']['f1-score'])] %}
+    <div class="panel"><h2>{{ name }}</h2><strong>{{ '%.2f'|format(value*100) }}%</strong></div>
+    {% endfor %}
+</div>
+<div class="dashboard-grid">
+    <section class="panel"><h2>Confusion matrix</h2>
+        <p class="muted">Baris menunjukkan kelas aktual, kolom menunjukkan prediksi. Warna mengikuti proporsi dalam setiap baris.</p>
+        <div class="table-scroll"><table class="matrix"><thead><tr><th scope="col">Aktual ↓ / Prediksi →</th>
+            {% for label in data.labels %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in data.matrix %}<tr><th scope="row">{{ data.labels[loop.index0] }}</th>
+                {% for value in row %}<td style="--level: {{ (value / (row|sum) if row|sum else 0) | round(4) }}">{{ value }}</td>{% endfor %}
+            </tr>{% endfor %}</tbody></table></div>
+    </section>
+    <section class="panel"><h2>Classification report</h2>
+        <p class="muted">Macro memberi bobot sama untuk tiap kelas. Weighted mengikuti jumlah citra aktual (support).</p>
+        <div class="table-scroll"><table><thead><tr>{% for h in ['Kelas', 'Precision', 'Recall', 'F1-score', 'Support'] %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for name in data.labels + ['macro avg', 'weighted avg'] %}<tr>
+                <th scope="row">{{ name }}</th>
+                {% for k in ['precision', 'recall', 'f1-score'] %}<td>{{ '%.2f'|format(100*data.report[name][k]) }}%</td>{% endfor %}
+                <td>{{ data.report[name].support|int }}</td>
+            </tr>{% endfor %}</tbody></table></div>
+    </section>
+</div>
+<p class="muted">Sumber evaluasi offline · {{ manifest_name }} · checkpoint {{ data.model_sha256[:12] }} · {{ data.evaluated_at[:10] }} (UTC).</p>
+{% endif %}
+<section id="rincian-teknis" class="panel">
+    <h2>Prediksi pada unggahan terakhir</h2>
+    {% if result %}
+            {% if result.experimental %}<p class="notice">Hasil ini menggunakan potongan foto dalam mode percobaan. Kinerjanya belum divalidasi.</p>{% endif %}
+            {% if result.note %}<p class="notice">Foto utuh digunakan. {{ result.note }}</p>{% endif %}
+        <h3>Probabilitas per kelas</h3>
+        <p>Label internal yang dipilih model adalah <strong>{{ result.prediction }}</strong>
+            (<strong id="confidence">{{ "%.2f"|format(result.confidence) }}%</strong>).</p>
+        {% for item in result.probabilities %}
+        <div class="score">
+            <label for="score-{{ loop.index }}">{{ item.label }} <b>{{ "%.2f"|format(item.value) }}%</b></label>
+            <progress id="score-{{ loop.index }}" max="100" value="{{ item.value }}"></progress>
+        </div>
+        {% endfor %}
+        <p class="muted">Probabilitas di atas berlaku untuk foto ini. Accuracy, precision, recall, dan F1-score dihitung pada kumpulan data pengujian.</p>
+
+        <h3>Masukan CNN dan Grad-CAM</h3>
+        <p>Grad-CAM menunjukkan area citra yang berkontribusi terhadap prediksi model. Warna pada peta tidak menentukan batas pasti bagian daun yang sakit.</p>
+        <div class="figures">
+            {% for src, title, caption in [
+                (result.image_url, 'Foto unggahan', 'Foto yang digunakan dalam identifikasi ini.'),
+                (result.input_url, 'Masukan CNN', ('Potongan foto' if result.cropped else 'Foto utuh') ~ ' dalam RGB 224 × 224 piksel.'),
+                (result.heat_url, 'Heatmap Grad-CAM', 'Merah dan kuning menandai kontribusi positif yang relatif lebih tinggi.' if result.has_heat else 'Tidak ada aktivasi positif untuk kelas ini.'),
+                (result.gradcam_url, 'Overlay Grad-CAM', 'Peta ditumpangkan pada area foto yang dianalisis.' if result.has_heat else 'Foto ditampilkan tanpa pewarnaan karena tidak ada aktivasi positif.')
+            ] %}
+            <figure><img src="{{ src }}" alt="{{ title }}"><figcaption><strong>{{ title }}</strong><span>{{ caption }}</span></figcaption></figure>
+            {% endfor %}
+        </div>
+    {% else %}
+    <p>{{ result_error or 'Belum ada hasil klasifikasi dalam sesi ini.' }} <a href="{{ url_for('index', unggah=1) }}">Unggah foto daun</a> untuk melihat probabilitas dan Grad-CAM.</p>
+    {% endif %}
+</section>
+<section class="panel">
+        <h3>Alur dan arsitektur CNN</h3>
+        <ol>
+            <li>Setelah orientasi foto dikoreksi, masukan RGB diubah menjadi 224 × 224 piksel. Nilai piksel dibagi 255 sehingga berada pada rentang 0–1.</li>
+            <li>Tiga blok konvolusi 3 × 3 dengan 32, 64, dan 128 filter serta aktivasi ReLU mengekstrak pola citra. Setiap blok diikuti max pooling 2 × 2 untuk memperkecil peta fitur.</li>
+            <li>Flatten menyusun fitur menjadi satu vektor. Bagian klasifikasi terdiri dari Dense 128 dengan ReLU, Dropout 0,5 (nonaktif saat prediksi), dan Dense tiga keluaran dengan softmax. Kelas dengan probabilitas tertinggi menjadi hasil identifikasi.</li>
+        </ol>
+</section>
+{% endblock %}

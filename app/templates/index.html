@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Hasil identifikasi' if result else 'Klasifikasi' }}{% endblock %}
+{% block body %}
+{% if result %}
+{% set nama = {'Healthy': 'Sehat', 'Mosaic': 'Mosaik', 'Leaf Blight': 'Hawar Daun'} %}
+<section id="hasil" aria-labelledby="result-title">
+    <h1 id="result-title">Hasil identifikasi</h1>
+    <div class="section-head"><a href="{{ url_for('index', unggah=1) }}">Unggah foto lain</a></div>
+    <div class="result-grid">
+        <figure>
+            <img src="{{ result.image_url }}" alt="Foto daun talas yang Anda unggah">
+            <figcaption>Foto yang diunggah</figcaption>
+        </figure>
+        <article class="panel" aria-labelledby="kondisi">
+            <h2 class="winner" id="kondisi">{{ nama[result.prediction] }}</h2>
+
+            {% if result.prediction == 'Healthy' %}
+            <p>Pada foto ini, model tidak mengenali pola hawar daun atau mosaik.</p>
+            <h3>Perawatan dan pemantauan</h3>
+            <ul>
+                <li>Lanjutkan perawatan rutin. Siram tanaman sesuai kebutuhan dan berikan pupuk secara berimbang.</li>
+                <li>Periksa daun secara berkala untuk melihat apakah muncul gejala penyakit.</li>
+            </ul>
+            {% elif result.prediction == 'Mosaic' %}
+            <p>Model mengenali pola mosaik. Daun dengan gejala mosaik dapat memiliki belang hijau muda dan hijau tua. Bentuk daun juga dapat berubah atau berkerut.</p>
+            <p>Periksa pola pada daun secara langsung. Bila perlu, mintalah penilaian petugas perlindungan tanaman.</p>
+            {% elif result.prediction == 'Leaf Blight' %}
+            <p>Model mengenali pola hawar daun. Gejalanya dapat berupa bercak kecil berwarna cokelat hingga keunguan. Bercak dapat membesar dan merusak jaringan daun.</p>
+            <p>Periksa pola pada daun secara langsung. Bila perlu, mintalah penilaian petugas perlindungan tanaman.</p>
+            {% endif %}
+            <p>Skor model untuk kelas ini <strong>{{ "%.2f"|format(result.confidence) }}%</strong>.</p>
+            <p class="muted">Prediksi menggambarkan pola visual pada foto. Pemeriksaan langsung diperlukan untuk memastikan kondisi dan penyebab gejala.</p>
+        </article>
+    </div>
+
+
+    <h2>Visualisasi Grad-CAM</h2>
+    {% if result.note %}<p>{{ result.note }}</p>{% endif %}
+    {% if result.experimental %}<p>Mode crop percobaan. Kinerja pada mode ini belum divalidasi.</p>{% endif %}
+    <div class="figures">
+        <figure><img src="{{ result.input_url }}" alt="Masukan RGB yang dianalisis CNN"><figcaption>Masukan CNN 224 × 224 piksel{% if result.cropped %} setelah pemotongan{% endif %}</figcaption></figure>
+        <figure><img src="{{ result.heat_url }}" alt="Peta kontribusi positif untuk kelas prediksi"><figcaption>Heatmap untuk kelas {{ nama[result.prediction] }}</figcaption></figure>
+        <figure><img src="{{ result.gradcam_url }}" alt="Grad-CAM pada foto unggahan"><figcaption>Overlay pada foto unggahan</figcaption></figure>
+    </div>
+    <p>{{ 'Warna hangat menunjukkan area dengan kontribusi positif relatif lebih tinggi terhadap skor kelas. Area tersebut dapat mencakup latar.' if result.has_heat else 'Tidak ada aktivasi positif pada peta untuk kelas ini.' }}</p>
+    <a href="{{ url_for('evaluation') }}">Lihat probabilitas seluruh kelas dan evaluasi model</a>
+</section>
+{% else %}
+<h1>Klasifikasi penyakit daun talas</h1>
+<p class="intro">Foto satu daun talas secara utuh. Letakkan daun di tengah bingkai, gunakan cahaya merata dan hindari daun lain yang bertumpuk.</p>
+<form id="prediction-form" action="{{ url_for('index') }}" method="post" enctype="multipart/form-data" class="panel">
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <div class="upload-row">
+        <label>Foto daun
+            <input name="image" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp" required aria-describedby="file-help">
+        </label>
+        <button id="submit-button" type="submit">Klasifikasikan</button>
+    </div>
+    <p id="file-help" class="muted">JPG, JPEG, PNG, BMP, atau WEBP. Maksimum 8 MiB dan 24 megapiksel.</p>
+</form>
+<figure id="preview" hidden><img alt="Pratinjau foto unggahan"><figcaption></figcaption></figure>
+<div id="processing" class="panel" hidden><progress aria-label="Klasifikasi berlangsung"></progress><p role="status" aria-live="polite"></p></div>
+<p id="process-error" role="alert"></p>
+<script src="{{ url_for('static', filename='classification.js') }}" defer></script>
+{% endif %}
+<script>
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) window.location.replace(window.location.href);
+    });
+</script>
+{% endblock %}

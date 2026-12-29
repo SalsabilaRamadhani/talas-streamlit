@@ -1,0 +1,75 @@
+:root {
+    color-scheme: light;
+    --ink: #19352a;
+    --muted: #52685e;
+    --green: #15583e;
+    --line: #d0ddd3;
+    --paper: #fbfcf9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f5ef; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+.shell { width: min(1120px, 94%); margin-inline: auto; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.masthead, nav, .section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.masthead { min-height: 4.25rem; flex-wrap: wrap; padding-block: .5rem; }
+a { color: var(--green); text-underline-offset: .21em; }
+.brand { text-decoration: none; font-weight: 750; font-size: 1.15rem; }
+.brand span { color: var(--muted); font-weight: 500; }
+nav a { text-decoration: none; padding: .45rem .65rem; border-bottom: 2px solid transparent; }
+nav a[aria-current] { border-color: var(--green); font-weight: 700; }
+main { padding: clamp(1.5rem, 4vw, 4rem) 0 4rem; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.07; max-width: 22ch; letter-spacing: -.045em; }
+h2 { font-size: 1.42rem; line-height: 1.3; }
+h3 { font-size: 1.1rem; }
+.intro { max-width: 65ch; color: var(--muted); margin: .9rem 0 1.6rem; }
+.panel, figure { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; }
+.panel { padding: clamp(1rem, 2.5vw, 1.65rem); }
+.upload-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.upload-row label { flex: 1 1 14rem; font-weight: 650; }
+input, select, button { font: inherit; border-radius: .42rem; }
+input, select { width: 100%; padding: .55rem; margin-top: .25rem; min-height: 2.9rem; border: 1px solid #99b2a2; background: white; color: var(--ink); }
+button { background: var(--green); color: white; border: 0; padding: .7rem 1.1rem; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .72; cursor: wait; }
+.muted, figcaption span { color: var(--muted); font-size: .91rem; }
+p.muted { margin-top: .65rem; }
+.notice { padding: .8rem 1rem; margin: 0 0 1rem; background: #fff2cd; border-left: .25rem solid #af7b11; }
+.error { background: #fff0eb; border-color: #b2462f; }
+.section-head, #hasil > h2 { margin: 2rem 0 1rem; }
+.result-grid, .metrics, .dashboard-grid, .figures { display: grid; gap: 1rem; }
+.result-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#hasil .result-grid { align-items: start; margin-bottom: 1rem; }
+#hasil article h3, #rincian-teknis h3 { margin-top: 1rem; }
+#rincian-teknis .figures { grid-template-columns: repeat(auto-fit,minmax(min(15rem,100%),1fr)); margin-top: .8rem; }
+.metrics, .figures { grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 1.25rem; }
+.metrics h2, .eyebrow { color: var(--muted); font-size: .95rem; font-weight: 600; }
+.metrics strong, .winner { color: var(--green); font-size: clamp(1.7rem, 3.5vw, 2.5rem); font-variant-numeric: tabular-nums; }
+.score { margin-top: .7rem; }
+.score label { display: flex; justify-content: space-between; }
+progress { display: block; width: 100%; height: .65rem; accent-color: var(--green); }
+figure { overflow: hidden; }
+figure img { width: 100%; height: 15rem; display: block; object-fit: contain; background: #e6ebe4; }
+figcaption { padding: .85rem 1rem; }
+figcaption span { display: block; }
+summary { font-weight: 700; cursor: pointer; }
+details .mb-3, details summary { margin-bottom: .8rem; }
+.dashboard-grid { grid-template-columns: 1fr 1.25fr; }
+.table-scroll { overflow-x: auto; margin-top: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: end; padding: .62rem .4rem; border-bottom: 1px solid var(--line); }
+th:first-child { text-align: start; }
+th { font-weight: 650; }
+.matrix td { color: #123828; text-align: center; background: rgb(72 160 111 / calc(.05 + var(--level) * .48)); }
+.matrix th:not(:first-child) { text-align: center; }
+@media (max-width: 850px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .figures, .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+    .result-grid, .figures { grid-template-columns: 1fr; }
+    .upload-row, .upload-row button { width: 100%; }
+    .masthead, nav { gap: .25rem; }
+    .brand span { display: none; }
+    .metrics { gap: .5rem; }
+    .panel { padding: 1rem; }
+}
