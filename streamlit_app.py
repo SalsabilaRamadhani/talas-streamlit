@@ -14,6 +14,118 @@ log = logging.getLogger(__name__)
 NAMES = {"Healthy": "Sehat", "Mosaic": "Mosaik", "Leaf Blight": "Hawar daun"}
 
 
+# Informasi edukasi berbasis literatur; tidak dihasilkan oleh model CNN.
+# Label internal dipertahankan agar konsisten dengan checkpoint penelitian.
+DISEASE_INFO = {
+    "Healthy": {
+        "subtitle": "Tidak terdeteksi pola penyakit target",
+        "description": "Foto lebih menyerupai kelas daun sehat dibandingkan kelas hawar daun dan mosaik. Hasil ini tidak menjamin tanaman bebas dari semua penyakit.",
+        "symptoms": [
+            "Daun umumnya memiliki warna yang sesuai dengan varietasnya.",
+            "Tidak tampak pola bercak hawar atau belang mosaik yang khas."
+        ],
+        "cause": "Bukan kelas penyakit. Gejala dini, penyakit lain, atau gangguan hara masih mungkin tidak dikenali oleh sistem.",
+        "impact": "Tidak ada dampak penyakit target yang dapat disimpulkan dari hasil ini.",
+        "actions": [
+            "Lanjutkan pemeliharaan sesuai kebutuhan tanaman dan kondisi lahan.",
+            "Periksa daun, tangkai, dan pertumbuhan tanaman secara berkala.",
+            "Jika muncul bercak, perubahan warna, atau bentuk daun yang tidak wajar, ambil foto baru dan mintalah pemeriksaan lapangan."
+        ],
+        "prevention": [
+            "Gunakan bahan tanam sehat dari sumber tepercaya.",
+            "Jaga kebersihan alat serta lingkungan budidaya.",
+            "Hindari menggunakan tanaman yang diduga terinfeksi sebagai sumber bibit."
+        ],
+        "sources": [
+            ("ICAR–Central Tuber Crops Research Institute — Panduan budidaya talas", "https://www.ctcri.org/public/publications/2025-01/3.taro_.pdf")
+        ]
+    },
+    "Leaf Blight": {
+        "subtitle": "Indikasi pola hawar daun",
+        "description": "Hawar daun talas (taro leaf blight) menyerang jaringan daun. Bercak dapat meluas, menyatu, dan menyebabkan bagian daun mengering atau rusak.",
+        "symptoms": [
+            "Bercak kecil kecokelatan dengan kesan basah dapat muncul pada daun.",
+            "Bercak dapat membesar, menyatu, dan menyebabkan jaringan mati.",
+            "Pada kondisi tertentu dapat terlihat eksudat berwarna jingga atau kemerahan."
+        ],
+        "cause": "Hawar daun talas umumnya disebabkan oleh *Phytophthora colocasiae*, organisme golongan oomycete (kapang air). Percikan hujan, air yang mengalir, dan bahan tanam terinfeksi dapat membantu penyebarannya.",
+        "impact": "Kerusakan luas mengurangi permukaan daun untuk fotosintesis dan dapat menurunkan hasil umbi.",
+        "actions": [
+            "Periksa bagian daun yang bergejala dan tanaman di sekitarnya, terutama selama cuaca basah.",
+            "Bila serangan ringan telah dikonfirmasi, buang bagian daun terinfeksi secara hati-hati dengan panduan petugas; jangan memangkas berlebihan.",
+            "Kurangi percikan air yang tidak diperlukan dan bersihkan alat setelah menangani tanaman bergejala.",
+            "Jika bercak meluas dengan cepat, hubungi petugas POPT untuk memastikan penyakit dan menentukan pengendalian yang sesuai. Pestisida hanya digunakan jika direkomendasikan dan sesuai label terdaftar."
+        ],
+        "prevention": [
+            "Gunakan bahan tanam bebas penyakit dan varietas toleran jika tersedia.",
+            "Pantau kebun lebih sering pada musim hujan.",
+            "Jangan memindahkan bahan tanam dari tanaman yang terinfeksi ke kebun sehat."
+        ],
+        "sources": [
+            ("American Phytopathological Society — Taro leaf blight", "https://www.apsnet.org/edcenter/pdlessons/Pages/TaroLeafBlight.aspx"),
+            ("Pacific Pests, Pathogens & Weeds — Taro leaf blight (014)", "https://apps.lucidcentral.org/ppp_v9/text/web_mini/entities/taro_leaf_blight_014.htm")
+        ]
+    },
+    "Mosaic": {
+        "subtitle": "Indikasi pola mosaik",
+        "description": "Mosaik pada daun talas ditandai perubahan warna membentuk pola belang atau guratan. Bentuk daun juga dapat berubah pada kasus tertentu.",
+        "symptoms": [
+            "Pola belang hijau muda, hijau tua, atau kekuningan.",
+            "Guratan menyerupai bulu dapat mengikuti tulang daun.",
+            "Daun dapat menggulung atau mengalami perubahan bentuk pada serangan berat."
+        ],
+        "cause": "Penyakit mosaik talas dapat disebabkan oleh *Dasheen mosaic virus* (DsMV), yang menular melalui bahan tanam terinfeksi dan kutu daun (aphid). Penyebab tidak dapat dipastikan hanya dari foto.",
+        "impact": "Dampaknya bervariasi. Infeksi berat dapat mengganggu pertumbuhan serta ukuran atau kualitas umbi.",
+        "actions": [
+            "Tandai tanaman bergejala untuk diperiksa dan jangan gunakan sebagai sumber bibit.",
+            "Pantau tanaman di sekitarnya dan keberadaan kutu daun.",
+            "Konsultasikan dengan POPT apabila gejala meluas atau mengganggu pertumbuhan. Setelah dikonfirmasi, petugas dapat menilai perlunya pemisahan atau pencabutan tanaman terinfeksi.",
+            "Jangan memakai fungisida untuk menyembuhkan infeksi virus. Penggunaan insektisida juga tidak menjamin penularan virus oleh kutu daun dapat dicegah."
+        ],
+        "prevention": [
+            "Utamakan bibit bebas virus dari sumber yang tepercaya.",
+            "Jaga kebersihan alat dan pantau gejala pada tanaman baru.",
+            "Hindari perbanyakan dari tanaman yang diduga terinfeksi; daun yang tampak sehat belum tentu bebas virus."
+        ],
+        "sources": [
+            ("ICAR–Central Tuber Crops Research Institute — Taro mosaic disease", "https://www.ctcri.org/public/publications/2025-01/3.taro_.pdf#page=37"),
+            ("Pacific Pests, Pathogens & Weeds — Taro dasheen mosaic (088)", "https://apps.lucidcentral.org/pppw_v13/pdf/web_full/taro_dasheen_mosaic_088.pdf")
+        ]
+    }
+}
+
+
+def bullet_list(items):
+    st.markdown("\n".join(f"- {item}" for item in items))
+
+
+def disease_details(prediction):
+    info = DISEASE_INFO[prediction]
+    st.subheader("Informasi kondisi daun")
+    c1, c2 = st.columns(2, gap="medium")
+    with c1:
+        with st.container(border=True):
+            st.markdown("**Ciri-ciri yang dapat diamati**")
+            bullet_list(info["symptoms"])
+    with c2:
+        with st.container(border=True):
+            st.markdown("**Penyebab dan penyebaran**" if prediction != "Healthy" else "**Arti hasil klasifikasi**")
+            st.markdown(info["cause"])
+            st.markdown("**Potensi dampak**")
+            st.write(info["impact"])
+
+    st.subheader("Saran penanganan" if prediction != "Healthy" else "Saran perawatan")
+    with st.container(border=True):
+        st.markdown("\n".join(f"{index}. {item}" for index, item in enumerate(info["actions"], 1)))
+    with st.expander("Pencegahan dan pemeliharaan", expanded=True):
+        bullet_list(info["prevention"])
+    with st.expander("Sumber informasi"):
+        for name, url in info["sources"]:
+            st.markdown(f"- [{name}]({url})")
+        st.caption("Rujukan ini bersifat edukatif dan bukan validasi penyebab penyakit pada foto pengguna.")
+    st.caption("POPT: Pengendali Organisme Pengganggu Tumbuhan. Penanganan bukan resep otomatis dari CNN; sesuaikan dengan pemeriksaan lapangan.")
+
+
 def inline_image(data, caption, mime="image/jpeg", max_width=560):
     # Only trusted labels and encoded bytes are inserted; no filename or user HTML.
     # Inline media avoids a public, shared /media URL for uploaded photographs.
@@ -39,18 +151,18 @@ def result_view(result):
     with left:
         inline_image(result["images"]["image_url"], "Foto yang diunggah")
     with right:
+        info = DISEASE_INFO[prediction]
         st.subheader(NAMES[prediction])
-        st.metric("Skor model", f"{result['confidence']:.2f}%")
         if prediction == "Healthy":
-            st.write("Pada foto ini, model tidak mengenali pola hawar daun atau mosaik.")
-            st.write("Lanjutkan perawatan rutin dan periksa daun secara berkala.")
-        elif prediction == "Mosaic":
-            st.write("Model mengenali pola mosaik. Daun dengan gejala mosaik dapat memiliki belang hijau muda dan hijau tua atau berubah bentuk.")
-            st.write("Periksa secara langsung dan bila perlu mintalah penilaian petugas perlindungan tanaman.")
+            st.success(info["subtitle"])
         else:
-            st.write("Model mengenali pola hawar daun. Gejala dapat berupa bercak cokelat hingga keunguan yang membesar dan merusak jaringan daun.")
-            st.write("Periksa secara langsung dan bila perlu mintalah penilaian petugas perlindungan tanaman.")
-        st.caption("Prediksi menggambarkan pola visual foto, bukan diagnosis yang pasti.")
+            st.warning(info["subtitle"])
+        st.metric("Skor model", f"{result['confidence']:.2f}%")
+        st.write(info["description"])
+        st.caption("Skor adalah probabilitas keluaran model, bukan tingkat keparahan penyakit atau jaminan diagnosis.")
+
+    disease_details(prediction)
+    st.divider()
 
     st.subheader("Probabilitas seluruh kelas")
     for item in result["probabilities"]:
@@ -63,7 +175,7 @@ def result_view(result):
         inline_image(result["images"]["heat_url"], "Heatmap Grad-CAM", "image/png")
     with c3:
         inline_image(result["images"]["gradcam_url"], "Overlay pada foto unggahan")
-    st.caption("Warna hangat menunjukkan kontribusi positif relatif lebih tinggi terhadap skor kelas, termasuk kemungkinan area latar." if result["has_heat"] else "Tidak ada aktivasi positif pada peta untuk kelas ini.")
+    st.caption("Warna hangat menunjukkan kontribusi positif relatif lebih tinggi terhadap skor kelas, termasuk kemungkinan area latar. Grad-CAM bukan peta pasti lokasi penyakit." if result["has_heat"] else "Tidak ada aktivasi positif pada peta untuk kelas ini.")
 
 
 def reset_upload():
